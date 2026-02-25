@@ -1,0 +1,9 @@
+{
+  "tools": {
+    "web_search": { "tier": "low", "argPatterns": {} },
+    "read_file": { "tier": "low", "argPatterns": { "path": "^/home/|^/tmp/" } },
+    "write_file": { "tier": "medium", "argPatterns": { "path": "^/home/claude/" } },
+    "shell_exec": { "tier": "high", "argPatterns": { "command": ".*" } },
+    "send_message": { "tier": "high", "argPatterns": {} }
+  }
+}

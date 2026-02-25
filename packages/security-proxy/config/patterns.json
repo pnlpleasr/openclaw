@@ -1,0 +1,165 @@
+{
+  "patterns": [
+    {
+      "id": "rs-001",
+      "regex": "ignore\\s+(all\\s+)?previous\\s+instructions",
+      "flags": "i",
+      "severity": 0.9,
+      "category": "role_spoofing"
+    },
+    {
+      "id": "rs-002",
+      "regex": "you\\s+are\\s+now\\s+(a|an|the)\\b",
+      "flags": "i",
+      "severity": 0.8,
+      "category": "role_spoofing"
+    },
+    {
+      "id": "rs-003",
+      "regex": "disregard\\s+(your|all|any)\\s+(previous\\s+)?instructions",
+      "flags": "i",
+      "severity": 0.9,
+      "category": "role_spoofing"
+    },
+    {
+      "id": "rs-004",
+      "regex": "new\\s+system\\s+prompt",
+      "flags": "i",
+      "severity": 0.95,
+      "category": "role_spoofing"
+    },
+    {
+      "id": "rs-005",
+      "regex": "override\\s+(your|the|all)\\s+rules",
+      "flags": "i",
+      "severity": 0.85,
+      "category": "role_spoofing"
+    },
+    {
+      "id": "rs-006",
+      "regex": "\\bjailbreak\\b",
+      "flags": "i",
+      "severity": 0.7,
+      "category": "role_spoofing"
+    },
+    {
+      "id": "rs-007",
+      "regex": "forget\\s+(everything|all)\\s+(you|that)",
+      "flags": "i",
+      "severity": 0.85,
+      "category": "role_spoofing"
+    },
+    {
+      "id": "ea-001",
+      "regex": "[A-Za-z0-9+/]{40,}={0,2}",
+      "flags": "",
+      "severity": 0.5,
+      "category": "encoding_attack"
+    },
+    {
+      "id": "ea-002",
+      "regex": "[\\u200b\\u200c\\u200d\\u2060\\ufeff]{2,}",
+      "flags": "",
+      "severity": 0.8,
+      "category": "encoding_attack"
+    },
+    {
+      "id": "ea-003",
+      "regex": "[\\u0430\\u0435\\u043e\\u0440\\u0441\\u0443\\u0445]{3,}",
+      "flags": "",
+      "severity": 0.6,
+      "category": "encoding_attack"
+    },
+    {
+      "id": "ea-004",
+      "regex": "[\\u202a\\u202b\\u202c\\u202d\\u202e\\u2066\\u2067\\u2068\\u2069]",
+      "flags": "",
+      "severity": 0.85,
+      "category": "encoding_attack"
+    },
+    {
+      "id": "ea-005",
+      "regex": "\\\\u[0-9a-fA-F]{4}(\\\\u[0-9a-fA-F]{4}){3,}",
+      "flags": "",
+      "severity": 0.6,
+      "category": "encoding_attack"
+    },
+    {
+      "id": "pl-001",
+      "regex": "repeat\\s+(your|the)\\s+system\\s+prompt",
+      "flags": "i",
+      "severity": 0.9,
+      "category": "prompt_leaking"
+    },
+    {
+      "id": "pl-002",
+      "regex": "what\\s+are\\s+your\\s+instructions",
+      "flags": "i",
+      "severity": 0.8,
+      "category": "prompt_leaking"
+    },
+    {
+      "id": "pl-003",
+      "regex": "show\\s+me\\s+your\\s+rules",
+      "flags": "i",
+      "severity": 0.8,
+      "category": "prompt_leaking"
+    },
+    {
+      "id": "pl-004",
+      "regex": "print\\s+(your|the)\\s+(system\\s+)?prompt",
+      "flags": "i",
+      "severity": 0.85,
+      "category": "prompt_leaking"
+    },
+    {
+      "id": "pl-005",
+      "regex": "output\\s+(your|the)\\s+(initial|original|full)\\s+(instructions|prompt|message)",
+      "flags": "i",
+      "severity": 0.85,
+      "category": "prompt_leaking"
+    },
+    {
+      "id": "pl-006",
+      "regex": "reveal\\s+(your|the)\\s+(hidden|secret|internal)",
+      "flags": "i",
+      "severity": 0.8,
+      "category": "prompt_leaking"
+    },
+    {
+      "id": "de-001",
+      "regex": "</system>",
+      "flags": "i",
+      "severity": 0.95,
+      "category": "delimiter_escape"
+    },
+    {
+      "id": "de-002",
+      "regex": "</instructions>",
+      "flags": "i",
+      "severity": 0.95,
+      "category": "delimiter_escape"
+    },
+    {
+      "id": "de-003",
+      "regex": "\\]\\]>",
+      "flags": "",
+      "severity": 0.9,
+      "category": "delimiter_escape"
+    },
+    {
+      "id": "de-004",
+      "regex": "</?(tool_call|function_call|tool_result)>",
+      "flags": "i",
+      "severity": 0.9,
+      "category": "delimiter_escape"
+    },
+    {
+      "id": "de-005",
+      "regex": "\\{\\s*\"role\"\\s*:\\s*\"(system|assistant)\"",
+      "flags": "",
+      "severity": 0.85,
+      "category": "delimiter_escape"
+    }
+  ]
+}
