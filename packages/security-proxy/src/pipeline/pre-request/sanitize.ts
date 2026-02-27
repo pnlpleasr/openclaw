@@ -52,7 +52,7 @@ export function sanitizeRequest(request: NormalizedRequest): SanitizeResult {
   };
 }
 
-function stripDangerousChars(text: string): {
+export function stripDangerousChars(text: string): {
   text: string;
   removed: Array<{ char: string; codepoint: string; position: number }>;
 } {
