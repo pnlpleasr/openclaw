@@ -75,7 +75,17 @@ export function buildDockerExecArgs(params: {
   const pathExport = hasCustomPath
     ? 'export PATH="${OPENCLAW_PREPEND_PATH}:$PATH"; unset OPENCLAW_PREPEND_PATH; '
     : "";
-  args.push(params.containerName, "sh", "-lc", `${pathExport}${params.command}`);
+  // Source credentials file if mounted (bypasses env var sanitizer for secrets
+  // that need to reach the sandbox — e.g. OPENAI_API_KEY). set -a auto-exports
+  // all sourced variables; set +a restores default behavior.
+  const credentialsSource =
+    "[ -f /run/secrets/credentials ] && set -a && . /run/secrets/credentials && set +a; ";
+  args.push(
+    params.containerName,
+    "sh",
+    "-lc",
+    `${credentialsSource}${pathExport}${params.command}`,
+  );
   return args;
 }
 

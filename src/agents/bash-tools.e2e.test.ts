@@ -443,6 +443,9 @@ describe("exec PATH handling", () => {
   });
 });
 
+const CREDS_PREFIX =
+  "[ -f /run/secrets/credentials ] && set -a && . /run/secrets/credentials && set +a; ";
+
 describe("buildDockerExecArgs", () => {
   it("prepends custom PATH after login shell sourcing to preserve both custom and system tools", () => {
     const args = buildDockerExecArgs({
@@ -460,7 +463,7 @@ describe("buildDockerExecArgs", () => {
     expect(commandArg).toContain('export PATH="${OPENCLAW_PREPEND_PATH}:$PATH"');
     expect(commandArg).toContain("echo hello");
     expect(commandArg).toBe(
-      'export PATH="${OPENCLAW_PREPEND_PATH}:$PATH"; unset OPENCLAW_PREPEND_PATH; echo hello',
+      `${CREDS_PREFIX}export PATH="\${OPENCLAW_PREPEND_PATH}:$PATH"; unset OPENCLAW_PREPEND_PATH; echo hello`,
     );
   });
 
@@ -493,7 +496,7 @@ describe("buildDockerExecArgs", () => {
     });
 
     const commandArg = args[args.length - 1];
-    expect(commandArg).toBe("echo hello");
+    expect(commandArg).toBe(`${CREDS_PREFIX}echo hello`);
     expect(commandArg).not.toContain("export PATH");
   });
 
@@ -531,5 +534,21 @@ describe("buildDockerExecArgs", () => {
     });
 
     expect(args).toContain("-t");
+  });
+
+  it("sources credentials file before command when mounted", () => {
+    const args = buildDockerExecArgs({
+      containerName: "test-container",
+      command: "echo $OPENAI_API_KEY",
+      env: { HOME: "/home/user" },
+      tty: false,
+    });
+
+    const commandArg = args[args.length - 1];
+    expect(commandArg).toMatch(/^\[ -f \/run\/secrets\/credentials \]/);
+    expect(commandArg).toContain("set -a");
+    expect(commandArg).toContain(". /run/secrets/credentials");
+    expect(commandArg).toContain("set +a");
+    expect(commandArg).toContain("echo $OPENAI_API_KEY");
   });
 });
