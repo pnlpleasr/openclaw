@@ -91,6 +91,13 @@ openclaw sandbox recreate --all
 openclaw sandbox recreate --all
 ```
 
+Example config change:
+
+- If you switch a credentials bind from a file mount to a directory mount
+  (for example `~/.openclaw/secrets/credentials:/run/secrets/credentials:ro` to
+  `~/.openclaw/secrets:/run/secrets:ro`), run recreate so existing containers
+  pick up the new mount.
+
 ### After changing setupCommand
 
 ```bash

@@ -106,6 +106,36 @@ Example (read-only source + an extra data directory):
 }
 ```
 
+### Credentials mount pattern
+
+When mounting rotating secret files, mount the parent directory instead of a single file.
+
+Recommended:
+
+```json5
+{
+  agents: {
+    defaults: {
+      sandbox: {
+        docker: {
+          binds: ["~/.openclaw/secrets:/run/secrets:ro"],
+        },
+      },
+    },
+  },
+}
+```
+
+Then reference the file path inside that directory (for example `/run/secrets/credentials`).
+
+Why:
+
+- File binds (for example `~/.openclaw/secrets/credentials:/run/secrets/credentials:ro`) can break when the host file is replaced and gets a new inode.
+- Directory binds are resilient to file replacement/rename inside the mounted directory.
+- If `/run` is mounted as tmpfs, binding `/run/secrets` is still safe; Docker applies the more-specific mount at `/run/secrets` over the broader `/run` mount.
+
+After changing bind mounts, recreate sandbox containers so active sessions pick up the new config: [Sandbox CLI](/cli/sandbox#openclaw-sandbox-recreate).
+
 Security notes:
 
 - Binds bypass the sandbox filesystem: they expose host paths with whatever mode you set (`:ro` or `:rw`).
