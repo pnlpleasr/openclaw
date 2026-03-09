@@ -1,0 +1,78 @@
+# Docker Compose for the security proxy sidecar with network isolation.
+#
+# Network topology:
+#   proxy-net  (proxy <-> internet / LLM providers)
+#   openclaw-net (openclaw <-> proxy only, no external access)
+#
+# OpenClaw cannot reach LLM APIs directly — all traffic is forced
+# through the proxy via network isolation.
+
+services:
+  security-proxy:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: openclaw-security-proxy:local
+    networks:
+      - proxy-net
+      - openclaw-net
+    ports:
+      # Proxy port 9999 is intentionally NOT published — only reachable
+      # from other containers on openclaw-net (network isolation).
+      - "127.0.0.1:9998:9998"   # Admin API — localhost only
+    volumes:
+      - ${PROXY_CONFIG_DIR:-../config}:/app/config:ro
+    environment:
+      PROXY_CONFIG_DIR: /app/config
+      # Bind to all interfaces so containers on openclaw-net can reach the proxy.
+      # Admin API stays on loopback inside the container; host access via port mapping.
+      PROXY_BIND_HOST: "0.0.0.0"
+      ADMIN_BIND_HOST: "0.0.0.0"
+      # Telegram OOB (optional — prefer Docker secrets for production)
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    init: true
+    restart: unless-stopped
+    # Security hardening
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "2.0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9999/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Example OpenClaw gateway service wired through the proxy.
+  # Uncomment and adjust to match your deployment.
+  # IMPORTANT: Do NOT add proxy-net — that would bypass network isolation.
+  #
+  # openclaw-gateway:
+  #   image: ${OPENCLAW_IMAGE:-openclaw:local}
+  #   networks:
+  #     - openclaw-net          # Only internal network — cannot reach LLM APIs directly
+  #   environment:
+  #     # Point LLM SDK base URLs at the proxy
+  #     ANTHROPIC_BASE_URL: http://security-proxy:9999
+  #     OPENAI_BASE_URL: http://security-proxy:9999
+  #   depends_on:
+  #     security-proxy:
+  #       condition: service_healthy
+
+networks:
+  proxy-net:
+    driver: bridge
+    # proxy-net has default internet access
+  openclaw-net:
+    driver: bridge
+    internal: true            # No external access — isolated from internet

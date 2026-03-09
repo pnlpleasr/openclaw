@@ -1,0 +1,58 @@
+[Unit]
+Description=OpenClaw Security Proxy
+Documentation=https://github.com/OpenClaw/openclaw
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openclaw-proxy
+Group=openclaw-proxy
+UMask=0077
+
+WorkingDirectory=/opt/openclaw-security-proxy
+ExecStart=/usr/bin/node dist/index.js
+
+# Config directory
+Environment=PROXY_CONFIG_DIR=/opt/openclaw-security-proxy/config
+Environment=NODE_ENV=production
+
+# Restart policy
+Restart=always
+RestartSec=5
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+# Security hardening — filesystem
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadOnlyPaths=/opt/openclaw-security-proxy
+ReadWritePaths=/var/log/openclaw-proxy
+
+# Security hardening — kernel
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+
+# Security hardening — capabilities and namespaces
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+
+# Resource limits
+LimitNOFILE=65536
+MemoryMax=512M
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=openclaw-proxy
+
+[Install]
+WantedBy=multi-user.target

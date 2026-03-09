@@ -194,15 +194,20 @@ const adminApp = createAdminApp({
   },
 });
 
+// Default to loopback for bare-metal safety. In Docker, set PROXY_BIND_HOST=0.0.0.0
+// so other containers on the internal network can reach the proxy.
+const bindHost = process.env.PROXY_BIND_HOST ?? "127.0.0.1";
+const adminBindHost = process.env.ADMIN_BIND_HOST ?? "127.0.0.1";
+
 const proxyServer = serve({
   fetch: proxyApp.fetch,
-  hostname: "127.0.0.1",
+  hostname: bindHost,
   port: config.proxyPort,
 });
 
 const adminServer = serve({
   fetch: adminApp.fetch,
-  hostname: "127.0.0.1",
+  hostname: adminBindHost,
   port: config.adminPort,
 });
 
