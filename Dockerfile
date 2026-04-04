@@ -231,6 +231,16 @@ RUN --mount=type=cache,id=openclaw-bookworm-apt-cache,target=/var/cache/apt,shar
         docker-ce-cli docker-compose-plugin; \
     fi
 
+# Optionally install QMD for the native memory search backend.
+# Build with: docker build --build-arg OPENCLAW_INSTALL_QMD=1 ...
+# Adds ~5MB (CLI only). GGUF models are NOT downloaded at build time —
+# they are only needed for vsearch/query modes, not BM25 search.
+ARG OPENCLAW_INSTALL_QMD=""
+RUN if [ -n "$OPENCLAW_INSTALL_QMD" ]; then \
+      npm install -g @tobilu/qmd && \
+      npm cache clean --force; \
+    fi
+
 # Expose the CLI binary without requiring npm global writes as non-root.
 RUN ln -sf /app/openclaw.mjs /usr/local/bin/openclaw \
  && chmod 755 /app/openclaw.mjs
