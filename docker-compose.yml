@@ -52,6 +52,9 @@ services:
       # mitigates this via validate-sandbox-security.ts (blocks dangerous
       # mounts, host networking, and unconfined seccomp/apparmor).
       - /var/run/docker.sock:/var/run/docker.sock
+      # QMD model cache. GGUF models (~1-2GB) are downloaded on first
+      # embed/query and reused across container recreations.
+      - ${OPENCLAW_CONFIG_DIR}/qmd-model-cache:/home/node/.cache/qmd
       # Obsidian vault (or any knowledge base directory). Uses long-form
       # syntax because iCloud paths contain spaces.
       - type: bind
