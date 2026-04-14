@@ -37,11 +37,15 @@ RUN apt-get update \
     ripgrep \
   && rm -rf /var/lib/apt/lists/*
 
-# --groups root: Docker Desktop's SSH agent socket (/run/host-services/ssh-auth.sock)
-# is created as root:root 0660. Adding sandbox to group 0 allows agent forwarding
-# without exposing raw SSH private keys. The read-only rootfs and dropped capabilities
-# limit the practical impact of group root membership.
-RUN useradd --create-home --shell /bin/bash --groups root sandbox
+# SANDBOX_UID defaults to 501 (macOS first user). Override for Linux hosts (1000).
+# GID 0 (root group) is required for Docker Desktop's SSH agent socket
+# (/run/host-services/ssh-auth.sock), which is created as root:root 0660.
+# The read-only rootfs and dropped capabilities limit the practical impact
+# of group root membership.
+ARG SANDBOX_UID=501
+ARG SANDBOX_GID=0
+RUN useradd --create-home --shell /bin/bash \
+    --uid ${SANDBOX_UID} --gid ${SANDBOX_GID} --groups root sandbox
 USER sandbox
 WORKDIR /home/sandbox
 
